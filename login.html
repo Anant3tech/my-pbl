@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Login — LifeFlow Blood Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --r:#c0392b;--rd:#7f1d1d;--rs:rgba(192,57,43,.12);
+  --bg:#09090b;--c1:#111113;--c2:#18181b;--c3:#222227;--c4:#2e2e35;
+  --b1:rgba(255,255,255,.07);--b2:rgba(255,255,255,.12);
+  --t1:#f4f0ec;--t2:#9c9893;--t3:#4a4845;
+  --ff:'Syne',sans-serif;--fb:'Manrope',sans-serif;
+}
+html,body{height:100%;font-family:var(--fb);background:var(--bg);color:var(--t1)}
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;
+  background-image:radial-gradient(ellipse 70% 60% at 20% 50%,rgba(127,29,29,.18) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 80% at 80% 20%,rgba(192,57,43,.07) 0%,transparent 50%)}
+
+.wrap{width:100%;max-width:980px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:20px;overflow:hidden;border:1px solid var(--b2);box-shadow:0 40px 100px rgba(0,0,0,.6)}
+
+/* LEFT PANEL */
+.left{background:var(--rd);padding:52px 44px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.left::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;border:60px solid rgba(255,255,255,.05);top:-80px;right:-80px}
+.left::after{content:'';position:absolute;width:200px;height:200px;border-radius:50%;border:40px solid rgba(255,255,255,.05);bottom:-40px;left:-40px}
+.brand{position:relative;z-index:1}
+.drop-icon{width:56px;height:56px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:20px;animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.brand h1{font-family:var(--ff);font-size:30px;font-weight:800;color:#fff;line-height:1.15;margin-bottom:10px}
+.brand p{font-size:14px;color:rgba(255,255,255,.65);line-height:1.7}
+.stats-row{display:flex;gap:20px;position:relative;z-index:1}
+.stat{background:rgba(0,0,0,.2);border-radius:10px;padding:14px 16px;flex:1;text-align:center}
+.stat-n{font-family:var(--ff);font-size:22px;font-weight:800;color:#fff}
+.stat-l{font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* RIGHT PANEL */
+.right{background:var(--c1);padding:52px 44px}
+.right h2{font-family:var(--ff);font-size:24px;font-weight:800;margin-bottom:6px}
+.right .sub{font-size:13px;color:var(--t2);margin-bottom:30px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--t2);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:7px}
+.field input{width:100%;padding:12px 15px;background:var(--c3);border:1px solid var(--b2);border-radius:9px;color:var(--t1);font-family:var(--fb);font-size:14px;outline:none;transition:all .2s}
+.field input:focus{border-color:var(--r);box-shadow:0 0 0 3px var(--rs)}
+.field input::placeholder{color:var(--t3)}
+.btn-main{width:100%;padding:13px;background:var(--r);color:#fff;border:none;border-radius:9px;font-family:var(--ff);font-size:14px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .2s;margin-top:4px;text-transform:uppercase}
+.btn-main:hover{background:var(--rd);transform:translateY(-1px);box-shadow:0 8px 24px rgba(192,57,43,.35)}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--t3);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--b1)}
+.signup-link{text-align:center;font-size:13px;color:var(--t2)}
+.signup-link a{color:var(--r);text-decoration:none;font-weight:600;cursor:pointer}
+.signup-link a:hover{color:#e74c3c}
+.msg{padding:10px 13px;border-radius:8px;font-size:12px;margin-top:12px;display:none}
+.msg.ok{background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.3);color:#4ade80;display:block}
+.msg.err{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);color:#fca5a5;display:block}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:650px){.wrap{grid-template-columns:1fr}.left{padding:32px 28px;min-height:unset}.stats-row{display:none}.right{padding:32px 28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="left">
+    <div class="brand">
+      <div class="drop-icon">🩸</div>
+      <h1>LifeFlow<br/>Blood Bank</h1>
+      <p>Connecting donors with patients who need blood. Every drop saves a life.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n">1,240+</div><div class="stat-l">Donors</div></div>
+      <div class="stat"><div class="stat-n">8</div><div class="stat-l">Blood Groups</div></div>
+      <div class="stat"><div class="stat-n">24/7</div><div class="stat-l">Available</div></div>
+    </div>
+  </div>
+  <div class="right">
+    <h2>Welcome Back</h2>
+    <p class="sub">Sign in to your LifeFlow patient portal</p>
+    <div class="field"><label>Email Address</label><input type="email" id="email" placeholder="you@example.com" autocomplete="email"/></div>
+    <div class="field"><label>Password</label><input type="password" id="pass" placeholder="Enter your password" autocomplete="current-password"/></div>
+    <button class="btn-main" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <div class="msg" id="msg"></div>
+    <div class="divider">or</div>
+    <div class="signup-link">Don't have an account? <a onclick="window.location.href='signup.html'">Create one free</a></div>
+  </div>
+</div>
+<script>
+// ── LOGIN LOGIC ──
+// Reads user from localStorage (saved during signup)
+// Redirects to dashboard on success
+
+function showMsg(type, text) {
+  const el = document.getElementById('msg');
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+
+function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const pass  = document.getElementById('pass').value.trim();
+  const btn   = document.getElementById('loginBtn');
+
+  if (!email || !pass) { showMsg('err', '⚠ Please fill in all fields'); return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Signing in...';
+
+  setTimeout(() => {
+    // Get all registered users from localStorage
+    const users = JSON.parse(localStorage.getItem('bb_users') || '[]');
+    const user  = users.find(u => u.email === email && u.password === pass);
+
+    if (!user) {
+      showMsg('err', '✗ Invalid email or password');
+      btn.disabled = false;
+      btn.innerHTML = 'Sign In';
+      return;
+    }
+
+    // Save session
+    localStorage.setItem('bb_session', JSON.stringify(user));
+    showMsg('ok', '✓ Login successful! Redirecting...');
+    setTimeout(() => window.location.href = 'dashboard.html', 900);
+  }, 600);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+// Seed demo user if none exist
+if (!localStorage.getItem('bb_users')) {
+  const demo = [{
+    name: 'Demo Patient', email: 'demo@lifeflow.com', password: 'demo1234',
+    bloodGroup: 'B+', age: 28, phone: '9876543210', id: 'LF001'
+  }];
+  localStorage.setItem('bb_users', JSON.stringify(demo));
+}
+</script>
+</body>
+</html>

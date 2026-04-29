@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LifeFlow Blood Bank — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --r:#c0392b;--rd:#7f1d1d;--rs:rgba(192,57,43,.12);
+  --bg:#09090b;--c1:#111113;--c2:#18181b;--c3:#222227;--c4:#2e2e35;
+  --b1:rgba(255,255,255,.06);--b2:rgba(255,255,255,.11);
+  --t1:#f4f0ec;--t2:#9c9893;--t3:#4a4845;
+  --green:#15803d;--gs:rgba(21,128,61,.13);--gt:#4ade80;
+  --amber:#b45309;--as:rgba(180,83,9,.13);--at:#fcd34d;
+  --blue:#1d4ed8;--bs:rgba(29,78,216,.13);--bt:#93c5fd;
+  --ff:'Syne',sans-serif;--fb:'Manrope',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;font-family:var(--fb);background:var(--bg);color:var(--t1);font-size:13px}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--c4);border-radius:2px}
+
+/* ── APP SHELL ── */
+.app{display:grid;grid-template-rows:52px 1fr;height:100vh;overflow:hidden}
+
+/* ── TOPBAR ── */
+.top{background:var(--c1);border-bottom:1px solid var(--b2);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:50}
+.top-brand{display:flex;align-items:center;gap:9px}
+.top-logo{width:28px;height:28px;background:var(--rd);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;animation:beat 2.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.top-name{font-family:var(--ff);font-size:15px;font-weight:800;letter-spacing:-.2px}
+.top-name span{color:var(--r)}
+.top-right{display:flex;align-items:center;gap:8px}
+.user-chip{background:var(--c3);border:1px solid var(--b2);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--t2)}
+.logout-btn{padding:5px 12px;border:1px solid var(--b2);border-radius:5px;background:transparent;color:var(--t3);font-size:11px;cursor:pointer;font-family:var(--fb);transition:all .15s}
+.logout-btn:hover{border-color:var(--r);color:var(--r)}
+
+/* ── BODY SPLIT ── */
+.body{display:grid;grid-template-columns:200px 1fr;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{background:var(--c1);border-right:1px solid var(--b1);padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.sb-section{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:1.8px;text-transform:uppercase;padding:10px 10px 4px}
+.sb-btn{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:none;background:transparent;color:var(--t2);border-radius:7px;font-size:12px;font-weight:600;text-align:left;cursor:pointer;font-family:var(--fb);transition:all .15s;position:relative}
+.sb-btn .ic{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sb-btn:hover{background:var(--c3);color:var(--t1)}
+.sb-btn.on{background:var(--rs);color:var(--r);font-weight:700}
+.sb-cnt{margin-left:auto;background:var(--r);color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:700;min-width:16px;text-align:center}
+
+/* ── MAIN CONTENT ── */
+.main{overflow-y:auto;padding:20px}
+.page{display:none;animation:pi .25s ease}
+.page.on{display:block}
+@keyframes pi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+.ph h2{font-family:var(--ff);font-size:20px;font-weight:800;letter-spacing:-.3px}
+.ph p{font-size:12px;color:var(--t2);margin-top:2px}
+.ph-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+/* ── CARDS ── */
+.card{background:var(--c1);border:1px solid var(--b1);border-radius:11px;padding:16px}
+.card+.card{margin-top:12px}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.card-title{font-size:11px;font-weight:700;color:var(--t2);letter-spacing:.8px;text-transform:uppercase}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+
+/* ── STAT CARDS ── */
+.sc{background:var(--c2);border:1px solid var(--b1);border-radius:10px;padding:14px;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;top:0;right:0;width:40px;height:40px;border-radius:0 10px 0 40px;opacity:.22}
+.sc.red::after{background:var(--r)}.sc.grn::after{background:var(--green)}
+.sc.blu::after{background:var(--blue)}.sc.amb::after{background:var(--amber)}
+.sc-v{font-family:var(--ff);font-size:26px;font-weight:800;margin-bottom:2px}
+.sc.red .sc-v{color:#fca5a5}.sc.grn .sc-v{color:var(--gt)}
+.sc.blu .sc-v{color:var(--bt)}.sc.amb .sc-v{color:var(--at)}
+.sc-l{font-size:10px;color:var(--t2);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+
+/* ── FORM ── */
+.frow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.ff{display:flex;flex-direction:column;gap:4px;flex:1;min-width:90px}
+.ff label{font-size:10px;font-weight:700;color:var(--t2);letter-spacing:1.1px;text-transform:uppercase}
+.ff input,.ff select{padding:9px 11px;background:var(--c3);border:1px solid var(--b2);border-radius:7px;color:var(--t1);font-family:var(--fb);font-size:12px;outline:none;transition:border-color .2s;width:100%}
+.ff input:focus,.ff select:focus{border-color:var(--r);box-shadow:0 0 0 3px var(--rs)}
+.ff input::placeholder{color:var(--t3)}
+.ff select option{background:var(--c2)}
+
+/* ── BUTTONS ── */
+.btn{padding:9px 16px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.3px;border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;text-transform:uppercase;font-family:var(--ff)}
+.btn-r{background:var(--r);color:#fff}.btn-r:hover{opacity:.86;transform:translateY(-1px)}
+.btn-o{background:transparent;border:1px solid var(--b2);color:var(--t2)}.btn-o:hover{border-color:var(--r);color:var(--r)}
+.btn-g{background:var(--green);color:#fff}.btn-g:hover{opacity:.86}
+.btn-big{padding:11px 22px;font-size:13px}
+.btn-sm{padding:4px 10px;font-size:10px;border-radius:5px;border:1px solid var(--b2);background:transparent;color:var(--t2);cursor:pointer;font-family:var(--fb);transition:all .13s}
+.btn-sm:hover{border-color:var(--r);color:#fca5a5}
+
+/* ── TABLE ── */
+.tw{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:8px 10px;font-size:9px;font-weight:700;color:var(--t3);letter-spacing:1.1px;text-transform:uppercase;border-bottom:1px solid var(--b1)}
+.tbl td{padding:10px 10px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--t1);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── BADGES ── */
+.bd{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;font-family:var(--ff)}
+.bd-r{background:rgba(192,57,43,.18);color:#fca5a5;border:1px solid rgba(192,57,43,.26)}
+.bd-b{background:rgba(29,78,216,.15);color:var(--bt);border:1px solid rgba(29,78,216,.22)}
+.bd-g{background:var(--gs);color:var(--gt);border:1px solid rgba(21,128,61,.26)}
+.bd-a{background:var(--as);color:var(--at);border:1px solid rgba(180,83,9,.22)}
+.bd-y{background:rgba(192,57,43,.1);color:#fca5a5;border:1px solid rgba(192,57,43,.18)}
+
+/* ── PRIORITY BADGE ── */
+.pri{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:800;font-family:var(--ff)}
+.pri.p5{background:rgba(192,57,43,.25);color:#fca5a5}
+.pri.p4{background:rgba(217,119,6,.22);color:var(--at)}
+.pri.p3{background:rgba(29,78,216,.2);color:var(--bt)}
+.pri.p2,.pri.p1{background:var(--c4);color:var(--t2)}
+
+/* ── RANK BADGE ── */
+.rank{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;font-family:var(--ff);flex-shrink:0}
+.rank.r1{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff}
+.rank.r2{background:var(--c4);color:var(--t1)}
+.rank.rn{background:var(--c3);color:var(--t2)}
+
+/* ── URGENCY BAR ── */
+.ubar{height:4px;background:var(--c4);border-radius:2px;overflow:hidden;width:48px;display:inline-block;vertical-align:middle}
+.ufill{height:100%;border-radius:2px}
+
+/* ── INVENTORY BARS ── */
+.ibrow{display:flex;align-items:center;gap:9px;padding:5px 0}
+.iblbl{font-size:11px;font-family:var(--ff);width:32px;color:var(--t2);flex-shrink:0;font-weight:700}
+.ibtrack{flex:1;height:7px;background:var(--c3);border-radius:4px;overflow:hidden}
+.ibfill{height:100%;border-radius:4px;transition:width .6s ease}
+.ibcount{font-size:11px;font-family:var(--ff);color:var(--t2);width:28px;text-align:right;flex-shrink:0}
+
+/* ── BLOOD STOCK CARDS ── */
+.blood-card{background:var(--c2);border:1px solid var(--b1);border-radius:10px;padding:13px;text-align:center;transition:transform .18s,border-color .18s}
+.blood-card:hover{transform:translateY(-2px);border-color:var(--b2)}
+.blood-card.mine{border-color:rgba(192,57,43,.4);background:rgba(192,57,43,.06)}
+.bc-grp{font-family:var(--ff);font-size:18px;font-weight:800;margin-bottom:4px}
+.bc-grp.pos{color:#fca5a5}.bc-grp.neg{color:var(--bt)}
+.bc-units{font-family:var(--ff);font-size:24px;font-weight:900;margin-bottom:1px}
+.bc-lbl{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px}
+.bc-bar{height:3px;background:var(--c4);border-radius:2px;margin-top:9px;overflow:hidden}
+.bc-fill{height:100%;border-radius:2px;transition:width .5s}
+.bc-status{font-size:9px;font-weight:700;margin-top:5px;text-transform:uppercase;letter-spacing:.4px}
+.mine-tag{background:var(--r);color:#fff;font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.4px;display:inline-block;margin-bottom:3px}
+
+/* ── ALLOCATION RESULT CARD ── */
+.ar{border:1px solid var(--b1);border-radius:10px;padding:13px 14px;margin-bottom:9px;background:var(--c2);position:relative;overflow:hidden}
+.ar::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:2px 0 0 2px}
+.ar.full::before{background:var(--green)}
+.ar.partial::before{background:var(--amber)}
+.ar.none::before{background:var(--r)}
+.ar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px}
+.ar-name{font-size:14px;font-weight:800;font-family:var(--ff)}
+.ar-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.arc{background:var(--c3);border-radius:6px;padding:7px 8px}
+.arc-v{font-size:12px;font-weight:700;font-family:var(--ff);color:var(--t1)}
+.arc-l{font-size:9px;color:var(--t2);margin-top:2px;text-transform:uppercase;letter-spacing:.3px}
+
+/* ── PATIENT QUEUE CARD ── */
+.pq-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--c2);border:1px solid var(--b1);border-radius:9px;margin-bottom:8px;transition:border-color .15s}
+.pq-item:hover{border-color:var(--b2)}
+.pq-item.top-item{border-color:rgba(192,57,43,.35);background:rgba(192,57,43,.05)}
+.pq-info{flex:1;min-width:0}
+.pq-name{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pq-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.pq-score{font-family:var(--ff);font-size:11px;color:var(--t2);text-align:right;flex-shrink:0}
+.pq-score b{display:block;font-size:15px;font-weight:800;color:var(--t1)}
+
+/* ── HISTORY TIMELINE ── */
+.tl-item{display:flex;gap:12px;padding-bottom:16px;position:relative}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:13px;top:26px;bottom:0;width:1px;background:var(--b1)}
+.tl-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.tl-dot.don{background:var(--gs);border:1px solid rgba(21,128,61,.3)}
+.tl-dot.req{background:var(--bs);border:1px solid rgba(29,78,216,.25)}
+.tl-body{flex:1;padding-top:3px}
+.tl-title{font-size:12px;font-weight:700}
+.tl-sub{font-size:11px;color:var(--t2);margin-top:2px}
+
+/* ── NOTIFICATION ── */
+.notif{padding:11px 14px;border-radius:8px;font-size:12px;margin-bottom:14px;display:none;border-left:3px solid}
+.notif.ok{background:var(--gs);border-color:var(--green);color:var(--gt);display:flex;align-items:center;gap:8px}
+.notif.er{background:rgba(192,57,43,.1);border-color:var(--r);color:#fca5a5;display:flex;align-items:center;gap:8px}
+.notif.info{background:var(--bs);border-color:var(--blue);color:var(--bt);display:flex;align-items:center;gap:8px}
+
+/* ── MSG ── */
+.msg{padding:9px 12px;border-radius:7px;font-size:11px;margin-top:10px;display:none}
+.msg.ok{background:var(--gs);border:1px solid rgba(21,128,61,.3);color:var(--gt);display:block}
+.msg.er{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.3);color:#fca5a5;display:block}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:40px 16px;color:var(--t3)}
+.empty-icon{font-size:30px;margin-bottom:10px;opacity:.35;display:block}
+.empty p{font-size:12px}
+
+/* ── PROFILE ── */
+.avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--rd),var(--r));display:flex;align-items:center;justify-content:center;font-family:var(--ff);font-size:22px;font-weight:800;color:#fff;flex-shrink:0}
+.pd{background:var(--c3);border-radius:7px;padding:9px 12px}
+.pd-l{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.pd-v{font-size:12px;font-weight:600}
+
+/* ── SPINNER ── */
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:5px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media(max-width:700px){.body{grid-template-columns:1fr}.sidebar{display:none}.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}.ar-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="top">
+    <div class="top-brand">
+      <div class="top-logo">🩸</div>
+      <div class="top-name">Life<span>Flow</span></div>
+    </div>
+    <div class="top-right">
+      <div class="user-chip" id="userChip">—</div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-section">Main</div>
+      <button class="sb-btn on" data-pg="dashboard" onclick="nav(this)"><span class="ic">📊</span>Dashboard</button>
+      <button class="sb-btn" data-pg="blood-stock" onclick="nav(this)"><span class="ic">🩸</span>Blood Stock</button>
+
+      <div class="sb-section">Patients</div>
+      <button class="sb-btn" data-pg="add-patient" onclick="nav(this)"><span class="ic">➕</span>Add Patient</button>
+      <button class="sb-btn" data-pg="patient-queue" onclick="nav(this)"><span class="ic">👥</span>Patient Queue<span class="sb-cnt" id="sb-pat-cnt">0</span></button>
+      <button class="sb-btn" data-pg="allocate" onclick="nav(this)"><span class="ic">⚙️</span>Allocate Blood</button>
+      <button class="sb-btn" data-pg="results" onclick="nav(this)"><span class="ic">📋</span>Results<span class="sb-cnt" id="sb-res-cnt" style="background:var(--green);display:none">0</span></button>
+
+      <div class="sb-section">Records</div>
+      <button class="sb-btn" data-pg="history" onclick="nav(this)"><span class="ic">📜</span>History</button>
+      <button class="sb-btn" data-pg="donate" onclick="nav(this)"><span class="ic">💉</span>Record Donation</button>
+      <button class="sb-btn" data-pg="profile" onclick="nav(this)"><span class="ic">👤</span>My Profile</button>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- ═══════════ DASHBOARD ═══════════ -->
+      <div class="page on" id="pg-dashboard">
+        <div class="ph">
+          <div><h2>Dashboard</h2><p id="dash-sub">Welcome to LifeFlow Blood Bank</p></div>
+          <div class="ph-actions">
+            <button class="btn btn-r btn-big" onclick="nav(document.querySelector('[data-pg=add-patient]'))">+ Add Patient</button>
+            <button class="btn btn-o" onclick="nav(document.querySelector('[data-pg=allocate]'))">⚙ Allocate</button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="g4" id="dash-stats" style="margin-bottom:14px"></div>
+
+        <div class="g2">
+          <!-- Blood levels -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Blood Stock Levels</span><button class="btn-sm" onclick="nav(document.querySelector('[data-pg=blood-stock]'))">View All</button></div>
+            <div id="dash-inv-bars"></div>
+          </div>
+          <!-- Priority queue preview -->
+          <div class="card">
+            <div class="card-head"><span class="card-title">Top Priority Patients</span><button class="btn-sm" onclick="nav(document.querySelector('[data-pg=patient-queue]'))">View Queue</button></div>
+            <div id="dash-queue-preview"></div>
+          </div>
+        </div>
+
+        <!-- Last allocation summary -->
+        <div class="card" id="dash-last-alloc" style="display:none;margin-top:0">
+          <div class="card-head"><span class="card-title">Last Allocation Summary</span><button class="btn-sm" onclick="nav(document.querySelector('[data-pg=results]'))">Full Results</button></div>
+          <div id="dash-alloc-summary"></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ BLOOD STOCK ═══════════ -->
+      <div class="page" id="pg-blood-stock">
+        <div class="ph"><div><h2>Blood Stock</h2><p>Live inventory — sorted by expiry (earliest first)</p></div></div>
+        <div class="g4" id="blood-stock-grid" style="margin-bottom:14px"></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Add Stock Manually</span></div>
+            <div class="frow">
+              <div class="ff" style="max-width:120px"><label>Blood Group</label>
+                <select id="add-inv-bg"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+              </div>
+              <div class="ff" style="max-width:110px"><label>Units to Add</label><input id="add-inv-units" type="number" min="1" max="50" placeholder="e.g. 5"/></div>
+              <div class="ff" style="max-width:110px"><label>Expiry (days)</label><input id="add-inv-expiry" type="number" min="1" max="90" placeholder="e.g. 30"/></div>
+              <button class="btn btn-r" onclick="addStock()">+ Add Stock</button>
+            </div>
+            <div class="msg" id="stock-msg"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Blood Type Guide</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div style="background:var(--c3);border-radius:8px;padding:11px">
+                <div style="font-size:9px;font-weight:700;color:var(--t2);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px">Universal Donor</div>
+                <div style="font-family:var(--ff);font-size:20px;font-weight:900;color:#fca5a5">O−</div>
+                <div style="font-size:11px;color:var(--t2);margin-top:3px">Can donate to all types</div>
+              </div>
+              <div style="background:var(--c3);border-radius:8px;padding:11px">
+                <div style="font-size:9px;font-weight:700;color:var(--t2);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px">Universal Recipient</div>
+                <div style="font-family:var(--ff);font-size:20px;font-weight:900;color:var(--bt)">AB+</div>
+                <div style="font-size:11px;color:var(--t2);margin-top:3px">Can receive from all types</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ ADD PATIENT ═══════════ -->
+      <div class="page" id="pg-add-patient">
+        <div class="ph"><div><h2>Add Patient</h2><p>Fill in patient details — they will be added to the priority queue</p></div></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Patient Information</span></div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="frow">
+                <div class="ff"><label>Full Name</label><input id="pt-name" placeholder="e.g. Ramesh Kumar"/></div>
+                <div class="ff" style="max-width:100px"><label>Age</label><input id="pt-age" type="number" min="1" max="120" placeholder="35"/></div>
+              </div>
+              <div class="frow">
+                <div class="ff"><label>Phone Number</label><input id="pt-phone" placeholder="10-digit number"/></div>
+                <div class="ff"><label>Hospital / Ward</label><input id="pt-hospital" placeholder="e.g. AIIMS Delhi, Ward 4"/></div>
+              </div>
+              <div class="frow">
+                <div class="ff" style="max-width:130px"><label>Blood Group Required</label>
+                  <select id="pt-bg"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+                </div>
+                <div class="ff" style="max-width:110px"><label>Units Required</label><input id="pt-units" type="number" min="1" max="10" placeholder="2"/></div>
+              </div>
+              <div class="frow">
+                <div class="ff"><label>Urgency Level (1=Low, 5=Critical)</label>
+                  <select id="pt-urgency">
+                    <option value="5">5 — Critical (Emergency / Surgery)</option>
+                    <option value="4">4 — High (Scheduled Operation)</option>
+                    <option value="3">3 — Medium (General Need)</option>
+                    <option value="2">2 — Low (Future Requirement)</option>
+                    <option value="1">1 — Very Low (Planning)</option>
+                  </select>
+                </div>
+                <div class="ff" style="max-width:120px"><label>Donations Made</label><input id="pt-donations" type="number" min="0" placeholder="0"/></div>
+              </div>
+              <div class="ff"><label>Doctor / Notes</label><input id="pt-notes" placeholder="Doctor name or any special notes"/></div>
+              <button class="btn btn-r btn-big" onclick="addPatient()">Add to Priority Queue →</button>
+              <div class="msg" id="patient-msg"></div>
+            </div>
+          </div>
+
+          <!-- Right side: what happens next + current queue summary -->
+          <div>
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-head"><span class="card-title">Priority Formula</span></div>
+              <div style="background:var(--c3);border-radius:8px;padding:12px;font-family:var(--ff);text-align:center;margin-bottom:12px">
+                <div style="font-size:11px;color:var(--t2);margin-bottom:4px">Priority Score =</div>
+                <div style="font-size:16px;font-weight:800;color:var(--t1)">(Donations × 10) + Urgency</div>
+              </div>
+              <div style="font-size:11px;color:var(--t2);line-height:2">
+                <div>🔴 More <strong style="color:var(--t1)">donations</strong> = served first</div>
+                <div>🟠 Higher <strong style="color:var(--t1)">urgency</strong> = served earlier if equal donations</div>
+                <div>📋 Patients are sorted using a <strong style="color:var(--t1)">Max Heap</strong></div>
+                <div>🔬 C++ <strong style="color:var(--t1)">Backtracking</strong> finds best blood match</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><span class="card-title">Queue Summary</span></div>
+              <div id="add-pg-queue-summary"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ PATIENT QUEUE ═══════════ -->
+      <div class="page" id="pg-patient-queue">
+        <div class="ph">
+          <div><h2>Patient Queue</h2><p>Sorted by Max Heap — highest priority at top</p></div>
+          <div class="ph-actions">
+            <button class="btn btn-r" onclick="nav(document.querySelector('[data-pg=add-patient]'))">+ Add Patient</button>
+            <button class="btn btn-o btn-big" style="background:var(--green);color:#fff;border:none" onclick="nav(document.querySelector('[data-pg=allocate]'))">⚙ Allocate Blood</button>
+          </div>
+        </div>
+        <div class="notif info" id="queue-notif" style="display:none"></div>
+        <div id="patient-queue-list"></div>
+      </div>
+
+      <!-- ═══════════ ALLOCATE BLOOD ═══════════ -->
+      <div class="page" id="pg-allocate">
+        <div class="ph">
+          <div><h2>Allocate Blood</h2><p>Runs your C++ engine — Merge Sort + Max Heap + Backtracking</p></div>
+        </div>
+
+        <!-- Pre-allocation check -->
+        <div class="g3" style="margin-bottom:14px" id="alloc-check-stats"></div>
+
+        <div class="g2">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Patients in Queue</span></div>
+            <div id="alloc-queue-preview"></div>
+            <div style="margin-top:14px">
+              <button class="btn btn-r btn-big" style="width:100%" id="run-alloc-btn" onclick="runAllocation()">
+                ▶ Run C++ Allocation Engine
+              </button>
+              <div class="msg" id="alloc-msg" style="margin-top:10px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">What happens when you click Run</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="width:22px;height:22px;border-radius:50%;background:var(--r);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</div>
+                <div><div style="font-size:12px;font-weight:700">Write inventory.txt</div><div style="font-size:11px;color:var(--t2);margin-top:2px">Server writes current blood stock to file for C++ to read</div></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="width:22px;height:22px;border-radius:50%;background:var(--r);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">2</div>
+                <div><div style="font-size:12px;font-weight:700">Write input.txt</div><div style="font-size:11px;color:var(--t2);margin-top:2px">All queued patients written with priority scores</div></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="width:22px;height:22px;border-radius:50%;background:var(--r);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">3</div>
+                <div><div style="font-size:12px;font-weight:700">g++ compiles & runs blood_bank.cpp</div><div style="font-size:11px;color:var(--t2);margin-top:2px">Merge Sort → Max Heap → Backtracking → Allocate</div></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">4</div>
+                <div><div style="font-size:12px;font-weight:700">output.txt read back</div><div style="font-size:11px;color:var(--t2);margin-top:2px">Results shown below with FULL / PARTIAL / NONE status</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ RESULTS ═══════════ -->
+      <div class="page" id="pg-results">
+        <div class="ph">
+          <div><h2>Allocation Results</h2><p>Output from your C++ blood_bank engine</p></div>
+          <div class="ph-actions">
+            <button class="btn btn-o" onclick="exportResults()">↓ Export .txt</button>
+            <button class="btn btn-o" onclick="clearResults()">🗑 Clear</button>
+          </div>
+        </div>
+        <div id="results-stats" style="margin-bottom:14px"></div>
+        <div id="results-list">
+          <div class="empty"><span class="empty-icon">📋</span><p>No allocation run yet.<br/>Add patients and click Run Allocation.</p></div>
+        </div>
+      </div>
+
+      <!-- ═══════════ HISTORY ═══════════ -->
+      <div class="page" id="pg-history">
+        <div class="ph"><div><h2>History</h2><p>All donations and blood requests</p></div></div>
+        <div class="g3" style="margin-bottom:14px" id="hist-stats"></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-head"><span class="card-title">Donation History</span></div>
+            <div id="don-history"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><span class="card-title">Request History</span></div>
+            <div id="req-history"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ DONATE ═══════════ -->
+      <div class="page" id="pg-donate">
+        <div class="ph"><div><h2>Record Donation</h2><p>Add a blood donation — units go back to inventory</p></div></div>
+        <div style="max-width:520px">
+          <div class="card">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="frow">
+                <div class="ff"><label>Donor Name</label><input id="don-name" placeholder="Full name of donor"/></div>
+                <div class="ff" style="max-width:90px"><label>Age</label><input id="don-age" type="number" placeholder="25" min="18" max="65"/></div>
+              </div>
+              <div class="frow">
+                <div class="ff" style="max-width:130px"><label>Blood Group</label>
+                  <select id="don-bg"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+                </div>
+                <div class="ff" style="max-width:100px"><label>Units</label><input id="don-units" type="number" min="1" max="2" placeholder="1"/></div>
+                <div class="ff"><label>Donation Centre</label><input id="don-centre" placeholder="Hospital / Camp name"/></div>
+              </div>
+              <div class="ff"><label>Date</label><input id="don-date" type="date"/></div>
+              <button class="btn btn-g btn-big" onclick="recordDonation()">Record Donation</button>
+              <div class="msg" id="don-msg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════ PROFILE ═══════════ -->
+      <div class="page" id="pg-profile">
+        <div class="ph"><div><h2>My Profile</h2><p>Your account information</p></div></div>
+        <div class="card">
+          <div style="display:flex;gap:18px;align-items:center;margin-bottom:18px">
+            <div class="avatar" id="prof-av">?</div>
+            <div>
+              <div style="font-family:var(--ff);font-size:18px;font-weight:800" id="prof-name">—</div>
+              <div style="font-size:12px;color:var(--t2);margin-top:2px" id="prof-sub">—</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px" id="prof-details"></div>
+        </div>
+      </div>
+
+    </div><!-- end main -->
+  </div><!-- end body -->
+</div><!-- end app -->
+
+<script>
+/* ══════════════════════════════════════════════════════
+   LIFEFLOW DASHBOARD — Complete Patient Management
+   All operations go through the Node.js backend API
+   which triggers the C++ blood_bank.cpp engine
+══════════════════════════════════════════════════════ */
+
+const API = 'http://localhost:3000/api';
+let SESSION = null;
+let PATIENTS = [];   // queue of patients waiting for blood
+let INVENTORY = [];  // live blood stock
+let RESULTS   = [];  // last allocation output from C++
+let HISTORY   = { donations:[], requests:[] };
+
+// ── INIT ─────────────────────────────────────────────
+window.onload = async function() {
+  SESSION = JSON.parse(localStorage.getItem('bb_session'));
+  if (!SESSION) { window.location.href = 'login.html'; return; }
+
+  document.getElementById('userChip').textContent = SESSION.name.split(' ')[0];
+  document.getElementById('don-date').valueAsDate = new Date();
+
+  await loadInventory();
+  loadHistory();
+  renderAll();
+};
+
+function doLogout() {
+  localStorage.removeItem('bb_session');
+  window.location.href = 'login.html';
+}
+
+// ── NAVIGATION ───────────────────────────────────────
+function nav(btn) {
+  document.querySelectorAll('.sb-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById('pg-' + btn.dataset.pg).classList.add('on');
+  const pg = btn.dataset.pg;
+  if (pg === 'dashboard')     renderDashboard();
+  if (pg === 'blood-stock')   renderBloodStock();
+  if (pg === 'patient-queue') renderPatientQueue();
+  if (pg === 'add-patient')   renderAddPatientSidebar();
+  if (pg === 'allocate')      renderAllocPage();
+  if (pg === 'results')       renderResults();
+  if (pg === 'history')       renderHistory();
+  if (pg === 'profile')       renderProfile();
+}
+
+function renderAll() {
+  renderDashboard();
+  renderBloodStock();
+  renderPatientQueue();
+  renderProfile();
+  updateBadges();
+}
+
+function updateBadges() {
+  document.getElementById('sb-pat-cnt').textContent = PATIENTS.length;
+  const rc = document.getElementById('sb-res-cnt');
+  rc.textContent = RESULTS.length;
+  rc.style.display = RESULTS.length ? 'inline' : 'none';
+}
+
+// ── LOAD INVENTORY FROM API ──────────────────────────
+async function loadInventory() {
+  try {
+    const res = await fetch(`${API}/inventory`);
+    const data = await res.json();
+    if (data.success) INVENTORY = data.inventory;
+  } catch {
+    // Fallback if server not running
+    INVENTORY = [
+      {group:'A+',units:18,expiry:30,capacity:30},{group:'A-',units:7,expiry:25,capacity:20},
+      {group:'B+',units:22,expiry:45,capacity:30},{group:'B-',units:5,expiry:20,capacity:20},
+      {group:'AB+',units:9,expiry:35,capacity:20},{group:'AB-',units:3,expiry:15,capacity:15},
+      {group:'O+',units:25,expiry:50,capacity:35},{group:'O-',units:11,expiry:28,capacity:25},
+    ];
+  }
+}
+
+// ── LOAD HISTORY FROM LOCALSTORAGE ───────────────────
+function loadHistory() {
+  HISTORY = JSON.parse(localStorage.getItem('bb_history_' + SESSION.email)
+    || '{"donations":[],"requests":[]}');
+}
+function saveHistory() {
+  localStorage.setItem('bb_history_' + SESSION.email, JSON.stringify(HISTORY));
+}
+
+// ── PRIORITY SCORE (mirrors C++ compare struct) ───────
+function calcPriority(p) { return p.donations * 10 + p.urgency; }
+
+// ── SORT PATIENTS BY PRIORITY (Max Heap order) ────────
+function sortedPatients() {
+  return [...PATIENTS].sort((a, b) => calcPriority(b) - calcPriority(a));
+}
+
+// ════════════════════════════════════════════════════════
+// ADD PATIENT
+// ════════════════════════════════════════════════════════
+function addPatient() {
+  const name      = document.getElementById('pt-name').value.trim();
+  const age       = document.getElementById('pt-age').value.trim();
+  const phone     = document.getElementById('pt-phone').value.trim();
+  const hospital  = document.getElementById('pt-hospital').value.trim();
+  const bg        = document.getElementById('pt-bg').value;
+  const units     = parseInt(document.getElementById('pt-units').value) || 0;
+  const urgency   = parseInt(document.getElementById('pt-urgency').value) || 1;
+  const donations = parseInt(document.getElementById('pt-donations').value) || 0;
+  const notes     = document.getElementById('pt-notes').value.trim();
+  const msgEl     = document.getElementById('patient-msg');
+
+  if (!name || !hospital || units < 1) {
+    msgEl.textContent = '⚠ Please fill Name, Hospital and Units Required'; msgEl.className='msg er'; return;
+  }
+  if (phone && !/^\d{10}$/.test(phone)) {
+    msgEl.textContent = '⚠ Phone must be exactly 10 digits'; msgEl.className='msg er'; return;
+  }
+
+  const patient = {
+    id: 'PT' + Date.now(),
+    name, age, phone, hospital, bloodGroup: bg,
+    requiredUnits: units, urgency, donations, notes,
+    priority: calcPriority({ donations, urgency }),
+    addedAt: new Date().toLocaleTimeString('en-IN'),
+    addedDate: new Date().toLocaleDateString('en-IN'),
+  };
+
+  PATIENTS.push(patient);
+  updateBadges();
+
+  // Clear form
+  ['pt-name','pt-age','pt-phone','pt-hospital','pt-units','pt-donations','pt-notes']
+    .forEach(id => document.getElementById(id).value = '');
+
+  msgEl.textContent = `✓ ${name} added to priority queue! Score: ${patient.priority} (Donations:${donations} × 10 + Urgency:${urgency})`;
+  msgEl.className = 'msg ok';
+
+  renderAddPatientSidebar();
+  renderDashboard();
+
+  // After 2s, offer to go to queue
+  setTimeout(() => {
+    msgEl.textContent += ' — Click "Patient Queue" in sidebar to view.';
+  }, 2000);
+}
+
+function renderAddPatientSidebar() {
+  const sorted = sortedPatients();
+  const el = document.getElementById('add-pg-queue-summary');
+  if (!sorted.length) {
+    el.innerHTML = `<div class="empty"><span class="empty-icon">👥</span><p>No patients in queue yet</p></div>`; return;
+  }
+  el.innerHTML = sorted.slice(0, 4).map((p, i) => `
+    <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--b1);${i===Math.min(3,sorted.length-1)?'border:none':''}">
+      <div class="rank ${i===0?'r1':i===1?'r2':'rn'}">${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+        <div style="font-size:10px;color:var(--t2)">${p.bloodGroup} · ${p.requiredUnits} unit(s) · Score: ${p.priority}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// PATIENT QUEUE PAGE
+// ════════════════════════════════════════════════════════
+function renderPatientQueue() {
+  const sorted = sortedPatients();
+  const notif = document.getElementById('queue-notif');
+
+  if (!sorted.length) {
+    document.getElementById('patient-queue-list').innerHTML =
+      `<div class="empty"><span class="empty-icon">👥</span><p>No patients in queue.<br/>Go to <strong>Add Patient</strong> to add patients.</p></div>`;
+    notif.style.display = 'none'; return;
+  }
+
+  notif.className = 'notif info';
+  notif.innerHTML = `ℹ <span><strong>${sorted.length}</strong> patient(s) waiting · Highest priority: <strong>${sorted[0].name}</strong> (Score: ${sorted[0].priority})</span>`;
+  notif.style.display = 'flex';
+
+  document.getElementById('patient-queue-list').innerHTML = sorted.map((p, i) => {
+    const urgColor = p.urgency>=4?'var(--r)':p.urgency>=3?'var(--amber)':'var(--green)';
+    return `<div class="pq-item ${i===0?'top-item':''}">
+      <div class="rank ${i===0?'r1':i===1?'r2':'rn'}">${i+1}</div>
+      <div class="pq-info">
+        <div class="pq-name">${p.name} <span style="font-size:10px;color:var(--t2);font-weight:400">— ${p.hospital}</span></div>
+        <div class="pq-sub">
+          <span class="bd ${p.bloodGroup.includes('+')?'bd-r':'bd-b'}" style="margin-right:5px">${p.bloodGroup}</span>
+          Age: ${p.age||'—'} &nbsp;·&nbsp; Units needed: <strong style="color:var(--t1)">${p.requiredUnits}</strong>
+          &nbsp;·&nbsp; Donations: <strong style="color:var(--t1)">${p.donations}</strong>
+          &nbsp;·&nbsp;
+          <span style="color:${urgColor};font-weight:700">Urgency ${p.urgency}/5</span>
+          ${p.notes ? `&nbsp;·&nbsp; <em style="color:var(--t3)">${p.notes}</em>` : ''}
+        </div>
+      </div>
+      <div class="pq-score"><b>${p.priority}</b>score</div>
+      <button class="btn-sm" onclick="removePatient('${p.id}')">Remove</button>
+    </div>`;
+  }).join('');
+}
+
+function removePatient(id) {
+  PATIENTS = PATIENTS.filter(p => p.id !== id);
+  updateBadges();
+  renderPatientQueue();
+  renderDashboard();
+}
+
+// ════════════════════════════════════════════════════════
+// ALLOCATE PAGE
+// ════════════════════════════════════════════════════════
+function renderAllocPage() {
+  const sorted = sortedPatients();
+  const totalUnits = INVENTORY.reduce((s,b) => s+b.units, 0);
+  const critCount  = PATIENTS.filter(p => p.urgency >= 4).length;
+
+  document.getElementById('alloc-check-stats').innerHTML = `
+    <div class="sc red"><div class="sc-v">${PATIENTS.length}</div><div class="sc-l">Patients Queued</div></div>
+    <div class="sc blu"><div class="sc-v">${totalUnits}</div><div class="sc-l">Total Blood Units</div></div>
+    <div class="sc amb"><div class="sc-v">${critCount}</div><div class="sc-l">Critical Cases</div></div>`;
+
+  if (!sorted.length) {
+    document.getElementById('alloc-queue-preview').innerHTML =
+      `<div class="empty"><span class="empty-icon">👥</span><p>No patients in queue.<br/>Add patients first.</p></div>`;
+    return;
+  }
+
+  document.getElementById('alloc-queue-preview').innerHTML = sorted.map((p, i) => {
+    const urgColor = p.urgency>=4?'var(--r)':p.urgency>=3?'var(--amber)':'var(--green)';
+    const inv = INVENTORY.find(b => b.group === p.bloodGroup);
+    const avail = inv ? inv.units : 0;
+    const canFull = avail >= p.requiredUnits;
+    return `<div style="display:flex;align-items:center;gap:9px;padding:9px 10px;background:var(--c2);border:1px solid var(--b1);border-radius:8px;margin-bottom:7px">
+      <div class="rank ${i===0?'r1':i===1?'r2':'rn'}">${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700">${p.name}</div>
+        <div style="font-size:11px;color:var(--t2);margin-top:2px">
+          <span class="bd ${p.bloodGroup.includes('+')?'bd-r':'bd-b'}">${p.bloodGroup}</span>
+          &nbsp; needs <strong style="color:var(--t1)">${p.requiredUnits}</strong> unit(s) &nbsp;·&nbsp;
+          available: <strong style="color:${canFull?'var(--gt)':'#fca5a5'}">${avail}</strong>
+        </div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <span style="color:${urgColor};font-size:11px;font-weight:700">Urgency ${p.urgency}/5</span><br/>
+        <span style="font-size:10px;color:var(--t2)">Score: ${p.priority}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════
+// RUN C++ ALLOCATION — completely rewritten
+// ════════════════════════════════════════════════════════
+async function runAllocation() {
+  const sorted = sortedPatients();
+  const btn    = document.getElementById('run-alloc-btn');
+  const msgEl  = document.getElementById('alloc-msg');
+
+  if (!sorted.length) {
+    msgEl.textContent = '⚠ No patients in queue. Go to Add Patient first.';
+    msgEl.className = 'msg er';
+    return;
+  }
+
+  // Show loading state
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Running C++ Engine...';
+  msgEl.textContent = 'Processing... please wait.';
+  msgEl.className = 'msg ok';
+
+  // Build payload matching C++ struct Patient fields
+  const payload = sorted.map(p => ({
+    name:          p.name,
+    bloodGroup:    p.bloodGroup,
+    priority:      p.urgency,
+    requiredUnits: p.requiredUnits,
+    donations:     p.donations
+  }));
+
+  try {
+    const response = await fetch(API + '/allocate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ patients: payload })
+    });
+
+    const data = await response.json();
+    console.log('Server response:', data);
+
+    if (!data.success) {
+      msgEl.textContent = '✗ ' + data.message;
+      msgEl.className = 'msg er';
+      btn.disabled = false;
+      btn.innerHTML = '▶ Run C++ Allocation Engine';
+      return;
+    }
+
+    const rawResults = data.results || [];
+    console.log('Raw results from C++:', rawResults);
+
+    if (rawResults.length === 0) {
+      // Try fetching from debug to see what happened
+      try {
+        const dbg = await fetch(API + '/api/debug');
+        const dbgData = await dbg.json();
+        console.log('DEBUG output.txt:', dbgData.output_txt);
+      } catch(e) {}
+      msgEl.textContent = '✗ C++ ran but returned 0 results. Check VS Code terminal for errors.';
+      msgEl.className = 'msg er';
+      btn.disabled = false;
+      btn.innerHTML = '▶ Run C++ Allocation Engine';
+      return;
+    }
+
+    // Merge C++ results with full patient info
+    RESULTS = rawResults.map(function(r) {
+      var cppName = r.name.replace(/_/g, ' ').toLowerCase().trim();
+      var match = null;
+      for (var i = 0; i < sorted.length; i++) {
+        if (sorted[i].name.toLowerCase().trim() === cppName) {
+          match = sorted[i];
+          break;
+        }
+      }
+      if (!match) match = sorted[rawResults.indexOf(r)] || {};
+      return {
+        name:         r.name.replace(/_/g, ' '),
+        blood:        r.blood  || match.bloodGroup || '?',
+        given:        r.given  != null ? r.given : 0,
+        status:       (r.status || 'NONE').trim(),
+        usedFrom:     r.usedFrom || r.blood || '—',
+        age:          match.age          || '—',
+        phone:        match.phone        || '—',
+        hospital:     match.hospital     || '—',
+        urgency:      match.urgency      || '—',
+        donations:    match.donations    || 0,
+        requiredUnits:match.requiredUnits|| r.given || 1,
+        notes:        match.notes        || '',
+        priority:     match.priority     || 0,
+        addedDate:    match.addedDate    || new Date().toLocaleDateString('en-IN'),
+      };
+    });
+
+    console.log('Processed RESULTS:', RESULTS);
+
+    // Save to history
+    RESULTS.forEach(function(r) {
+      HISTORY.requests.unshift({
+        id: 'REQ' + Date.now() + Math.random(),
+        patientName: r.name,
+        bloodGroup:  r.blood,
+        units:       r.requiredUnits,
+        given:       r.given,
+        status:      r.status,
+        hospital:    r.hospital,
+        date:        new Date().toLocaleDateString('en-IN'),
+      });
+    });
+    saveHistory();
+
+    // Refresh inventory
+    await loadInventory();
+
+    // Clear queue
+    PATIENTS = [];
+    updateBadges();
+
+    var full    = RESULTS.filter(function(r){return r.status==='FULL'}).length;
+    var partial = RESULTS.filter(function(r){return r.status==='PARTIAL'}).length;
+    var none    = RESULTS.filter(function(r){return r.status==='NONE'}).length;
+
+    msgEl.textContent = '✓ Done! ' + full + ' fully allocated, ' + partial + ' partial, ' + none + ' unavailable. Going to Results...';
+    msgEl.className = 'msg ok';
+
+    renderDashboard();
+
+    // Navigate to results page — manually to avoid race condition
+    setTimeout(function() {
+      document.querySelectorAll('.sb-btn').forEach(function(b){ b.classList.remove('on'); });
+      var rb = document.querySelector('[data-pg=results]');
+      if (rb) rb.classList.add('on');
+      document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('on'); });
+      document.getElementById('pg-results').classList.add('on');
+      renderResults();
+    }, 600);
+
+  } catch (err) {
+    console.error('Allocation error:', err);
+    msgEl.textContent = '✗ Network error: ' + err.message + '. Make sure node server.js is running.';
+    msgEl.className = 'msg er';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '▶ Run C++ Allocation Engine';
+}
+
+// ════════════════════════════════════════════════════════
+// RESULTS PAGE — completely rewritten
+// ════════════════════════════════════════════════════════
+function renderResults() {
+  updateBadges();
+
+  var statsEl = document.getElementById('results-stats');
+  var listEl  = document.getElementById('results-list');
+
+  if (!RESULTS || RESULTS.length === 0) {
+    statsEl.innerHTML = '';
+    listEl.innerHTML  =
+      '<div class="empty">' +
+      '<span class="empty-icon">📋</span>' +
+      '<p>No allocation run yet.<br/>Add patients then click <strong>Run Allocation</strong>.</p>' +
+      '</div>';
+    return;
+  }
+
+  var full    = RESULTS.filter(function(r){ return r.status === 'FULL'; }).length;
+  var partial = RESULTS.filter(function(r){ return r.status === 'PARTIAL'; }).length;
+  var none    = RESULTS.filter(function(r){ return r.status === 'NONE'; }).length;
+
+  statsEl.innerHTML =
+    '<div class="sc grn"><div class="sc-v">' + full    + '</div><div class="sc-l">Fully Allocated</div></div>' +
+    '<div class="sc amb"><div class="sc-v">' + partial + '</div><div class="sc-l">Partial Allocation</div></div>' +
+    '<div class="sc red"><div class="sc-v">' + none    + '</div><div class="sc-l">Not Available</div></div>';
+
+  var html = '';
+  for (var i = 0; i < RESULTS.length; i++) {
+    var r    = RESULTS[i];
+    var cls  = r.status === 'FULL' ? 'full' : r.status === 'PARTIAL' ? 'partial' : 'none';
+    var bdc  = r.status === 'FULL' ? 'bd-g' : r.status === 'PARTIAL' ? 'bd-a'   : 'bd-r';
+    var bdt  = r.status === 'FULL' ? '&#10003; Fully Allocated'
+             : r.status === 'PARTIAL' ? '&#9888; Partial'
+             : '&#10007; Not Available';
+    var urg  = r.urgency != null ? r.urgency : '—';
+    var urgC = urg >= 4 ? '#fca5a5' : urg >= 3 ? '#fcd34d' : '#4ade80';
+    var bgCls = (r.blood || '').includes('+') ? 'bd-r' : 'bd-b';
+    var given   = r.given != null ? r.given : 0;
+    var needed  = r.requiredUnits || given;
+    var givenColor = r.status === 'FULL' ? '#4ade80' : r.status === 'PARTIAL' ? '#fcd34d' : '#fca5a5';
+    var priority = r.priority || 0;
+    var donations = r.donations || 0;
+
+    html +=
+      '<div class="ar ' + cls + '">' +
+        '<div class="ar-top">' +
+          '<div>' +
+            '<div class="ar-name">' + (r.name || '?') + '</div>' +
+            '<div style="font-size:11px;color:var(--t2);margin-top:3px">' +
+              (r.hospital && r.hospital !== '—' ? r.hospital : '') +
+              (r.age && r.age !== '—' ? ' &nbsp;&middot;&nbsp; Age ' + r.age : '') +
+              (r.phone && r.phone !== '—' ? ' &nbsp;&middot;&nbsp; ' + r.phone : '') +
+            '</div>' +
+          '</div>' +
+          '<span class="bd ' + bdc + '" style="font-size:12px;padding:5px 14px">' + bdt + '</span>' +
+        '</div>' +
+
+        '<div class="ar-grid">' +
+          '<div class="arc">' +
+            '<div class="arc-v"><span class="bd ' + bgCls + '">' + (r.blood || '?') + '</span></div>' +
+            '<div class="arc-l">Blood Group</div>' +
+          '</div>' +
+          '<div class="arc">' +
+            '<div class="arc-v" style="color:' + urgC + '">' + urg + '/5</div>' +
+            '<div class="arc-l">Urgency</div>' +
+          '</div>' +
+          '<div class="arc">' +
+            '<div class="arc-v">' + donations + '</div>' +
+            '<div class="arc-l">Donations</div>' +
+          '</div>' +
+          '<div class="arc">' +
+            '<div class="arc-v" style="color:' + givenColor + '">' + given + ' / ' + needed + '</div>' +
+            '<div class="arc-l">Given / Needed</div>' +
+          '</div>' +
+          '<div class="arc">' +
+            '<div class="arc-v" style="font-size:11px;color:var(--t2)">' + (r.notes || '—') + '</div>' +
+            '<div class="arc-l">Notes</div>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.05);' +
+             'font-size:11px;color:var(--t2);display:flex;gap:12px;flex-wrap:wrap;align-items:center">' +
+          '<span>Score: <strong style="color:var(--t1)">' + priority + '</strong>' +
+            ' (' + donations + '×10 + ' + urg + ')</span>' +
+          (r.hospital && r.hospital !== '—' ? '<span>&#127973; ' + r.hospital + '</span>' : '') +
+          (r.status !== 'NONE' && r.given > 0 ?
+            '<span style="background:rgba(21,128,61,.15);border:1px solid rgba(21,128,61,.3);' +
+            'color:#4ade80;padding:2px 8px;border-radius:4px;font-weight:700">' +
+            '&#9679; Blood sourced from: ' + (r.usedFrom || r.blood) + '</span>'
+            : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  listEl.innerHTML = html;
+}
+function clearResults() {
+  RESULTS = [];
+  updateBadges();
+  renderResults();
+}
+
+function exportResults() {
+  if (!RESULTS || RESULTS.length === 0) {
+    alert('No results to export. Run allocation first.');
+    return;
+  }
+
+  var txt = 'LIFEFLOW BLOOD BANK — ALLOCATION RESULTS\n';
+  txt += '============================================\n';
+  txt += 'Date: ' + new Date().toLocaleString('en-IN') + '\n';
+  txt += 'Total Patients: ' + RESULTS.length + '\n\n';
+
+  for (var i = 0; i < RESULTS.length; i++) {
+    var r = RESULTS[i];
+    txt += (i + 1) + '. ' + r.name + '\n';
+    txt += '   Blood Group   : ' + (r.blood      || '—') + '\n';
+    txt += '   Hospital      : ' + (r.hospital   || '—') + '\n';
+    txt += '   Age           : ' + (r.age        || '—') + '\n';
+    txt += '   Phone         : ' + (r.phone      || '—') + '\n';
+    txt += '   Urgency       : ' + (r.urgency    || '—') + '/5\n';
+    txt += '   Donations     : ' + (r.donations  || 0)   + '\n';
+    txt += '   Priority Score: ' + (r.priority   || 0)   + '\n';
+    txt += '   Units Needed  : ' + (r.requiredUnits || r.given) + '\n';
+    txt += '   Units Given   : ' + (r.given      || 0)   + '\n';
+    txt += '   Status        : ' + (r.status     || '?') + '\n';
+    txt += '   Notes         : ' + (r.notes      || '—') + '\n';
+    txt += '\n';
+  }
+
+  var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = 'allocation_results_' + new Date().toLocaleDateString('en-IN').replace(/\//g, '-') + '.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ════════════════════════════════════════════════════════
+// BLOOD STOCK
+// ════════════════════════════════════════════════════════
+function renderBloodStock() {
+  const myBg = SESSION.bloodGroup;
+  document.getElementById('blood-stock-grid').innerHTML = INVENTORY.map(b => {
+    const pct = Math.round(b.units / b.capacity * 100);
+    const [sc, sl] = pct>60?['#4ade80','Adequate']:pct>30?['#fcd34d','Low Stock']:['#fca5a5','Critical'];
+    return `<div class="blood-card ${b.group===myBg?'mine':''}">
+      ${b.group===myBg?'<div class="mine-tag">My Group</div>':''}
+      <div class="bc-grp ${b.group.includes('+')?'pos':'neg'}">${b.group}</div>
+      <div class="bc-units">${b.units}</div>
+      <div class="bc-lbl">units available</div>
+      <div style="font-size:9px;color:var(--t3);margin-top:2px">expires in ${b.expiry}d</div>
+      <div class="bc-bar"><div class="bc-fill" style="width:${pct}%;background:${pct>60?'var(--green)':pct>30?'var(--amber)':'var(--r)'}"></div></div>
+      <div class="bc-status" style="color:${sc}">${sl}</div>
+    </div>`;
+  }).join('');
+}
+
+async function addStock() {
+  const bg     = document.getElementById('add-inv-bg').value;
+  const units  = parseInt(document.getElementById('add-inv-units').value) || 0;
+  const expiry = parseInt(document.getElementById('add-inv-expiry').value) || 30;
+  const msgEl  = document.getElementById('stock-msg');
+
+  if (units < 1) { msgEl.textContent='⚠ Enter valid units'; msgEl.className='msg er'; return; }
+
+  const item = INVENTORY.find(b => b.group === bg);
+  if (item) { item.units = Math.min(item.units + units, item.capacity); item.expiry = expiry; }
+  else INVENTORY.push({ group:bg, units, expiry, capacity:units+10 });
+
+  ['add-inv-units','add-inv-expiry'].forEach(id => document.getElementById(id).value='');
+  msgEl.textContent = `✓ Added ${units} units of ${bg}`; msgEl.className='msg ok';
+  renderBloodStock(); renderDashboard();
+}
+
+// ════════════════════════════════════════════════════════
+// DONATION
+// ════════════════════════════════════════════════════════
+async function recordDonation() {
+  const name   = document.getElementById('don-name').value.trim();
+  const bg     = document.getElementById('don-bg').value;
+  const units  = parseInt(document.getElementById('don-units').value) || 0;
+  const centre = document.getElementById('don-centre').value.trim();
+  const date   = document.getElementById('don-date').value;
+  const msgEl  = document.getElementById('don-msg');
+
+  if (!name || units<1 || !centre) { msgEl.textContent='⚠ Fill all fields'; msgEl.className='msg er'; return; }
+
+  try {
+    const res = await fetch(`${API}/donate`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ patientId: SESSION.id||'guest', bloodGroup:bg, units, centre, notes:'' })
+    });
+    const data = await res.json();
+    if (data.success) await loadInventory();
+  } catch { /* update locally if server unreachable */
+    const inv = INVENTORY.find(b=>b.group===bg);
+    if (inv) inv.units = Math.min(inv.units+units, inv.capacity);
+  }
+
+  HISTORY.donations.unshift({
+    id:'DON'+Date.now(), donorName:name, bloodGroup:bg, units,
+    centre, date:new Date(date||Date.now()).toLocaleDateString('en-IN')
+  });
+  saveHistory();
+
+  msgEl.textContent = `✓ Donation recorded! ${units} unit(s) of ${bg} added to bank. Thank you, ${name}!`;
+  msgEl.className = 'msg ok';
+  ['don-name','don-units','don-centre'].forEach(id=>document.getElementById(id).value='');
+  renderDashboard(); renderBloodStock();
+}
+
+// ════════════════════════════════════════════════════════
+// HISTORY PAGE
+// ════════════════════════════════════════════════════════
+function renderHistory() {
+  const totalDonUnits = HISTORY.donations.reduce((s,d)=>s+(d.units||0),0);
+  document.getElementById('hist-stats').innerHTML = `
+    <div class="sc grn"><div class="sc-v">${HISTORY.donations.length}</div><div class="sc-l">Donations</div></div>
+    <div class="sc blu"><div class="sc-v">${HISTORY.requests.length}</div><div class="sc-l">Requests</div></div>
+    <div class="sc amb"><div class="sc-v">${totalDonUnits}</div><div class="sc-l">Units Donated</div></div>`;
+
+  document.getElementById('don-history').innerHTML = HISTORY.donations.length
+    ? HISTORY.donations.map(d=>`
+      <div class="tl-item">
+        <div class="tl-dot don">💉</div>
+        <div class="tl-body">
+          <div class="tl-title">${d.donorName||'Donor'} — <span class="bd ${(d.bloodGroup||'').includes('+')?'bd-r':'bd-b'}">${d.bloodGroup}</span> · ${d.units} unit(s)</div>
+          <div class="tl-sub">${d.centre} · ${d.date}</div>
+        </div>
+      </div>`).join('')
+    : `<div class="empty"><span class="empty-icon">💉</span><p>No donations recorded yet</p></div>`;
+
+  document.getElementById('req-history').innerHTML = HISTORY.requests.length
+    ? HISTORY.requests.map(r=>`
+      <div class="tl-item">
+        <div class="tl-dot req">🩸</div>
+        <div class="tl-body">
+          <div class="tl-title">${r.patientName} — <span class="bd ${(r.bloodGroup||'').includes('+')?'bd-r':'bd-b'}">${r.bloodGroup}</span> · ${r.given}/${r.units||r.given} unit(s)</div>
+          <div class="tl-sub"><span class="bd ${r.status==='FULL'?'bd-g':r.status==='PARTIAL'?'bd-a':'bd-r'}">${r.status}</span> · ${r.date}</div>
+        </div>
+      </div>`).join('')
+    : `<div class="empty"><span class="empty-icon">📋</span><p>No requests yet</p></div>`;
+}
+
+// ════════════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════════════
+function renderDashboard() {
+  document.getElementById('dash-sub').textContent =
+    `Welcome, ${SESSION.name} — ${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}`;
+
+  const total = INVENTORY.reduce((s,b)=>s+b.units,0);
+  const crit  = PATIENTS.filter(p=>p.urgency>=4).length;
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="sc red"><div class="sc-v">${PATIENTS.length}</div><div class="sc-l">Patients in Queue</div></div>
+    <div class="sc blu"><div class="sc-v">${total}</div><div class="sc-l">Total Blood Units</div></div>
+    <div class="sc amb"><div class="sc-v">${crit}</div><div class="sc-l">Critical Cases</div></div>
+    <div class="sc grn"><div class="sc-v">${RESULTS.length?RESULTS.filter(r=>r.status==='FULL').length:'—'}</div><div class="sc-l">Last Allocations</div></div>`;
+
+  const maxU = Math.max(...INVENTORY.map(b=>b.units),1);
+  document.getElementById('dash-inv-bars').innerHTML = INVENTORY.map(b=>`
+    <div class="ibrow">
+      <div class="iblbl ${b.group.includes('+')?'':''}"><span class="bd ${b.group.includes('+')?'bd-r':'bd-b'}" style="font-size:9px;padding:1px 5px">${b.group}</span></div>
+      <div class="ibtrack"><div class="ibfill" style="width:${Math.round(b.units/maxU*100)}%;background:${b.units/b.capacity>0.6?'var(--green)':b.units/b.capacity>0.3?'var(--amber)':'var(--r)'}"></div></div>
+      <div class="ibcount">${b.units}</div>
+    </div>`).join('');
+
+  const top = sortedPatients().slice(0,5);
+  document.getElementById('dash-queue-preview').innerHTML = top.length
+    ? top.map((p,i)=>`
+      <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--b1);${i===top.length-1?'border:none':''}">
+        <div class="rank ${i===0?'r1':i===1?'r2':'rn'}">${i+1}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+          <div style="font-size:10px;color:var(--t2)"><span class="bd ${p.bloodGroup.includes('+')?'bd-r':'bd-b'}" style="font-size:9px">${p.bloodGroup}</span> · ${p.requiredUnits} unit(s) · Score: ${p.priority}</div>
+        </div>
+      </div>`).join('')
+    : `<div class="empty" style="padding:20px"><p>No patients in queue</p></div>`;
+
+  if (RESULTS.length) {
+    const full=RESULTS.filter(r=>r.status==='FULL').length,
+          part=RESULTS.filter(r=>r.status==='PARTIAL').length,
+          none=RESULTS.filter(r=>r.status==='NONE').length;
+    document.getElementById('dash-last-alloc').style.display='block';
+    document.getElementById('dash-alloc-summary').innerHTML=`
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px">
+        <span style="color:var(--gt)">✓ ${full} fully allocated</span>
+        <span style="color:var(--at)">⚠ ${part} partial</span>
+        <span style="color:#fca5a5">✗ ${none} unavailable</span>
+        <span style="color:var(--t2)">Total: ${RESULTS.length} patients processed</span>
+      </div>`;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════════════════════
+function renderProfile() {
+  document.getElementById('prof-av').textContent   = (SESSION.name||'?')[0].toUpperCase();
+  document.getElementById('prof-name').textContent = SESSION.name||'—';
+  document.getElementById('prof-sub').textContent  = (SESSION.id||'') + ' · Joined ' + (SESSION.joinedDate||'Today');
+  document.getElementById('prof-details').innerHTML = [
+    ['Email', SESSION.email], ['Phone', SESSION.phone||'—'],
+    ['Blood Group', SESSION.bloodGroup||'—'], ['Age', SESSION.age||'—'],
+    ['Hospital', SESSION.hospital||'—'], ['Patient ID', SESSION.id||'—'],
+  ].map(([l,v]) => `<div class="pd"><div class="pd-l">${l}</div><div class="pd-v">${v}</div></div>`).join('');
+}
+</script>
+</body>
+</html>
